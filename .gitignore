@@ -1,0 +1,22 @@
+# Збірка .NET
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esult*/
+*.trx
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.DotSettings.user
+
+# Секрети й локальні налаштування
+.env
+*.env
+appsettings.*.local.json
+
+# Системні файли
+.DS_Store
+Thumbs.db

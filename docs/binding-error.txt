@@ -1,0 +1,9 @@
+$ dotnet build Kpz.Lab5.Desktop   # у ClientsView.axaml навмисно Editor.FulName замість Editor.FullName
+    1 Error(s)
+Build FAILED.
+Kpz.Lab5.Desktop/Views/ClientsView.axaml(106,38,106,38): Avalonia error AVLN2000: Unable to resolve property or method of name 'FulName' on type 'Kpz.Lab5.Desktop.Models.ClientEditModel'. Line 106, position 38. [Kpz.Lab5.Desktop/Kpz.Lab5.Desktop.csproj]
+
+$ dotnet build Kpz.Lab5.Desktop   # шлях виправлено на Editor.FullName
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)

@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dlg="using:Kpz.Lab5.Desktop.ViewModels.Dialogs"
+             x:Class="Kpz.Lab5.Desktop.Views.Dialogs.AddressDialogView"
+             x:DataType="dlg:AddressDialogViewModel">
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+        <TextBlock Grid.ColumnSpan="2" Classes="caption" Text="{Binding ClientName, StringFormat='Клієнт: {0}'}" />
+
+        <TextBlock Grid.Row="1" Classes="label" Text="Місто" />
+        <TextBox Grid.Row="1" Grid.Column="1" x:Name="InitialFocus" Text="{Binding Model.City, Mode=TwoWay}" />
+
+        <TextBlock Grid.Row="2" Classes="label" Text="Вулиця" />
+        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Model.Street, Mode=TwoWay}" />
+
+        <TextBlock Grid.Row="3" Classes="label" Text="Будинок" />
+        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Model.Building, Mode=TwoWay}" />
+
+        <TextBlock Grid.Row="4" Classes="label" Text="Квартира" />
+        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Model.Apartment, Mode=TwoWay}" PlaceholderText="необов'язково" />
+
+        <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+            <Button Content="Скасувати" Command="{Binding CancelCommand}" />
+            <Button Classes="primary" Content="{Binding SubmitText}" Command="{Binding SubmitCommand}" IsDefault="True" />
+        </StackPanel>
+    </Grid>
+</UserControl>

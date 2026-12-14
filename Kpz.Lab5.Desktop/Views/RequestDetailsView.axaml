@@ -1,0 +1,189 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Kpz.Lab5.Desktop.ViewModels"
+             xmlns:m="using:Kpz.Lab5.Desktop.Models"
+             xmlns:controls="using:Kpz.Lab5.Desktop.Controls"
+             xmlns:conv="using:Kpz.Lab5.Desktop.Converters"
+             x:Class="Kpz.Lab5.Desktop.Views.RequestDetailsView"
+             x:DataType="vm:RequestDetailsViewModel">
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
+        <KeyBinding Gesture="Meta+S" Command="{Binding SaveCommand}" />
+    </UserControl.KeyBindings>
+
+    <Panel>
+        <!-- Стан «нічого не вибрано» -->
+        <Border Classes="card" IsVisible="{Binding !HasRequest}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
+                <TextBlock Classes="h2" HorizontalAlignment="Center" Text="Заявку не вибрано" />
+                <TextBlock Classes="caption" HorizontalAlignment="Center" TextAlignment="Center"
+                           Text="Оберіть рядок у таблиці (стрілки ↑/↓ або мишею)." />
+                <Border Classes="banner error" Margin="0,8,0,0"
+                        IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{Binding ErrorMessage}" />
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer IsVisible="{Binding HasRequest}" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="12">
+                <!-- Шапка -->
+                <Border Classes="card">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                        <TextBlock Classes="h1" Text="{Binding Header}" />
+                        <controls:StatusBadge Grid.Column="1" Status="{Binding Status}" />
+                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="value"
+                                   Text="{Binding Request.ClientName, FallbackValue=''}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="caption">
+                            <Run Text="{Binding Request.ClientPhone, FallbackValue='', Mode=OneWay}" />
+                            <Run Text=" · " />
+                            <Run Text="{Binding Request.Address, FallbackValue='', Mode=OneWay}" />
+                        </TextBlock>
+                    </Grid>
+                </Border>
+
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+                <Border Classes="banner error" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{Binding ErrorMessage}" />
+                </Border>
+                <Border Classes="banner info" IsVisible="{Binding StatusMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{Binding StatusMessage}" />
+                </Border>
+
+                <!-- Планування: двостороння прив'язка до моделі редагування -->
+                <Border Classes="card" Classes.dirty="{Binding Editor.IsDirty, FallbackValue=False}">
+                    <!-- Підпис над полем: картка вузька, а TimePicker має мінімальну ширину ~240 px. -->
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="4"
+                          IsEnabled="{Binding CanEditFields}">
+                        <TextBlock Classes="h2" Text="Планування виїзду" Margin="0,0,0,6" />
+
+                        <TextBlock Grid.Row="1" Classes="label" Text="Опис проблеми" />
+                        <TextBox Grid.Row="2" x:Name="DescriptionBox"
+                                 Text="{Binding Editor.Description, Mode=TwoWay, FallbackValue=''}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="140" />
+
+                        <TextBlock Grid.Row="3" Classes="label" Text="Дата виїзду" Margin="0,6,0,0" />
+                        <CalendarDatePicker Grid.Row="4" HorizontalAlignment="Stretch"
+                                            SelectedDate="{Binding Editor.VisitDate, Mode=TwoWay, FallbackValue={x:Null}}"
+                                            SelectedDateFormat="Custom" CustomDateFormatString="dd.MM.yyyy" />
+
+                        <TextBlock Grid.Row="5" Classes="label" Text="Часове вікно: початок і кінець" Margin="0,6,0,0" />
+                        <TimePicker Grid.Row="6" ClockIdentifier="24HourClock" MinuteIncrement="15" HorizontalAlignment="Stretch"
+                                    SelectedTime="{Binding Editor.WindowStart, Mode=TwoWay, FallbackValue={x:Null}}" />
+                        <TimePicker Grid.Row="7" ClockIdentifier="24HourClock" MinuteIncrement="15" HorizontalAlignment="Stretch"
+                                    SelectedTime="{Binding Editor.WindowEnd, Mode=TwoWay, FallbackValue={x:Null}}" />
+
+                        <TextBlock Grid.Row="8" Classes="label" Text="Пріоритет" Margin="0,6,0,0" />
+                        <ComboBox Grid.Row="9" HorizontalAlignment="Stretch"
+                                  ItemsSource="{Binding Priorities}"
+                                  SelectedItem="{Binding Editor.Priority, Mode=TwoWay, FallbackValue={x:Null}}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="m:RequestPriority">
+                                    <TextBlock Text="{Binding Converter={x:Static conv:RequestLabelConverter.Instance}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+
+                        <Grid Grid.Row="10" ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,10,0,0">
+                            <Button Classes="primary" Content="Зберегти" ToolTip.Tip="Зберегти зміни (Ctrl+S / ⌘S)"
+                                    Command="{Binding SaveCommand}" />
+                            <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Center"
+                                       Text="Змінювати можна нову або призначену заявку."
+                                       IsVisible="{Binding !CanEditFields}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Майстер і статус -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="h2" Text="Майстер і статус" />
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <TextBlock Classes="label" Text="Призначено:" />
+                            <TextBlock Grid.Column="1" Classes="value" Text="{Binding TechnicianText}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding CanDispatch}">
+                            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Technicians}"
+                                      SelectedItem="{Binding SelectedTechnician}" PlaceholderText="Оберіть майстра"
+                                      IsEnabled="{Binding CanEditFields}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="m:TechnicianDto">
+                                        <TextBlock>
+                                            <Run Text="{Binding FullName, Mode=OneWay}" />
+                                            <Run Text=" — " Foreground="{StaticResource MutedTextBrush}" />
+                                            <Run Text="{Binding Specialization, Mode=OneWay}" Foreground="{StaticResource MutedTextBrush}" />
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Grid.Column="1" Content="Призначити" Command="{Binding AssignCommand}" />
+                        </Grid>
+                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                            <Button Classes="primary" Content="Розпочати роботу" Command="{Binding StartCommand}" />
+                            <Button Content="Закрити як виконану" Command="{Binding CompleteCommand}"
+                                    ToolTip.Tip="Потрібна хоча б одна виконана робота" />
+                            <Button Classes="danger" Content="Скасувати заявку" Command="{Binding CancelRequestCommand}"
+                                    IsVisible="{Binding CanDispatch}" />
+                            <Button Classes="danger" Content="Видалити" Command="{Binding DeleteCommand}"
+                                    IsVisible="{Binding CanDispatch}" ToolTip.Tip="Лише нову або скасовану заявку" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Залежні сутності: роботи й матеріали -->
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="h2" Text="Виконані роботи" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Content="+ Робота" Command="{Binding AddWorkItemCommand}"
+                                    IsVisible="{Binding CanRecordWork}" />
+                        </Grid>
+                        <TextBlock Classes="caption" Text="Робіт ще немає."
+                                   IsVisible="{Binding !WorkItems.Count}" />
+                        <ItemsControl ItemsSource="{Binding WorkItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:WorkItemDto">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,3">
+                                        <TextBlock Classes="value" Text="{Binding Description}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Price, StringFormat='{}{0:N2} ₴'}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                            <TextBlock Classes="h2" Text="Матеріали" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Content="+ Матеріал" Command="{Binding SetMaterialCommand}"
+                                    IsVisible="{Binding CanRecordWork}" />
+                        </Grid>
+                        <TextBlock Classes="caption" Text="Матеріали не використовувались."
+                                   IsVisible="{Binding !Materials.Count}" />
+                        <ItemsControl ItemsSource="{Binding Materials}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:RequestMaterialDto">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,3">
+                                        <TextBlock Classes="value">
+                                            <Run Text="{Binding Name, Mode=OneWay}" />
+                                            <Run Text="{Binding Code, StringFormat=' ({0})', Mode=OneWay}" Foreground="{StaticResource MutedTextBrush}" />
+                                            <Run Text="{Binding Quantity, StringFormat=' × {0}', Mode=OneWay}" />
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="1" Text="{Binding Total, StringFormat='{}{0:N2} ₴'}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Separator Margin="0,6" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="h2" Text="Сума заявки" />
+                            <TextBlock Grid.Column="1" Classes="h2"
+                                       Text="{Binding Request.TotalAmount, StringFormat='{}{0:N2} ₴', FallbackValue=''}" />
+                        </Grid>
+                        <TextBlock Classes="caption" Text="Суму розраховує сервер під час закриття заявки." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Panel>
+</UserControl>

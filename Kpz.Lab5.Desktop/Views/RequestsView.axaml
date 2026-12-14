@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Kpz.Lab5.Desktop.ViewModels"
+             xmlns:m="using:Kpz.Lab5.Desktop.Models"
+             xmlns:controls="using:Kpz.Lab5.Desktop.Controls"
+             xmlns:conv="using:Kpz.Lab5.Desktop.Converters"
+             x:Class="Kpz.Lab5.Desktop.Views.RequestsView"
+             x:DataType="vm:RequestsViewModel">
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="F5" Command="{Binding LoadCommand}" />
+    </UserControl.KeyBindings>
+
+    <!-- Таблиця й картка ділять ширину пропорційно; GridSplitter дозволяє змінити поділ.
+         Мінімальні ширини підібрано так, щоб сторінка вміщалася у вікно мінімального розміру (1000×640). -->
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="16,14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5*" MinWidth="400" />
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition Width="3*" MinWidth="340" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Заголовок -->
+        <Grid Grid.ColumnSpan="3" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="h1" Text="{Binding Title}" />
+                <TextBlock Classes="caption" Text="{Binding PageText}" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="Оновити" ToolTip.Tip="Оновити список (F5)"
+                    VerticalAlignment="Center" Command="{Binding LoadCommand}" />
+        </Grid>
+
+        <!-- Пошук (за Enter) і фільтри (одразу). WrapPanel переносить фільтри у вузькому вікні. -->
+        <controls:SearchBox Grid.Row="1" Margin="0,0,0,8" Text="{Binding SearchText}"
+                            PlaceholderText="Пошук в описі проблеми…" Command="{Binding SearchCommand}" />
+        <WrapPanel Grid.Row="2" ItemSpacing="8" LineSpacing="8" Margin="0,0,0,10">
+            <ComboBox MinWidth="150" ItemsSource="{Binding StatusFilters}"
+                      SelectedItem="{Binding StatusFilter}" AutomationProperties.Name="Фільтр за статусом" />
+            <ComboBox MinWidth="170" ItemsSource="{Binding SortFields}"
+                      SelectedItem="{Binding SortField}" AutomationProperties.Name="Сортування" />
+            <ToggleButton IsChecked="{Binding SortDescending}" ToolTip.Tip="Напрям сортування"
+                          Content="{Binding SortDescending, Converter={x:Static conv:BoolToTextConverters.SortDirection}}" />
+            <Button Classes="subtle" Content="Скинути фільтри" Command="{Binding ResetFiltersCommand}" />
+        </WrapPanel>
+
+        <Border Grid.Row="3" Classes="banner error" Margin="0,0,0,10"
+                IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock Text="{Binding ErrorMessage}" />
+        </Border>
+
+        <!-- Таблиця заявок -->
+        <Panel Grid.Row="4">
+            <DataGrid x:Name="RequestsGrid" ItemsSource="{Binding Requests}"
+                      SelectedItem="{Binding SelectedRequest, Mode=TwoWay}"
+                      AutoGenerateColumns="False" AutomationProperties.Name="Заявки">
+                <DataGrid.Columns>
+                    <!-- Пріоритет показано кольором номера (класи urgent/high ← IsUrgent/IsHigh), а не окремою колонкою. -->
+                    <DataGridTemplateColumn Header="№" Width="76">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:RequestItemViewModel">
+                                <TextBlock Margin="12,0" VerticalAlignment="Center" Text="{Binding Id}"
+                                           Classes.urgent="{Binding IsUrgent}" Classes.high="{Binding IsHigh}"
+                                           ToolTip.Tip="{Binding Priority, Converter={x:Static conv:RequestLabelConverter.Instance}, StringFormat='Пріоритет: {0}'}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Дата" Width="108">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:RequestItemViewModel">
+                                <TextBlock Margin="12,0" VerticalAlignment="Center"
+                                           Text="{Binding ScheduledDate, StringFormat='{}{0:dd.MM.yyyy}'}"
+                                           Classes.overdue="{Binding IsOverdue}"
+                                           ToolTip.Tip="Червоним позначено прострочені незакриті заявки" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Вікно" Binding="{Binding SlotText}" Width="118" />
+                    <DataGridTextColumn Header="Клієнт" Binding="{Binding ClientName}" Width="*" MinWidth="130" />
+                    <DataGridTextColumn Header="Майстер" Binding="{Binding TechnicianName}" Width="*" MinWidth="120" />
+                    <DataGridTemplateColumn Header="Статус" Width="118">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:RequestItemViewModel">
+                                <controls:StatusBadge Status="{Binding Status}" Margin="8,0" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Сума, ₴" Width="96"
+                                        Binding="{Binding TotalAmount, StringFormat='{}{0:N2}'}" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- Порожній результат і перше завантаження -->
+            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Classes="caption"
+                       Text="Заявок за цими умовами не знайдено." IsVisible="{Binding IsEmpty}" />
+            <ProgressBar VerticalAlignment="Top" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+        </Panel>
+
+        <!-- Пагінація -->
+        <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+            <Button Content="‹ Попередня" Command="{Binding PreviousPageCommand}" />
+            <Button Content="Наступна ›" Command="{Binding NextPageCommand}" />
+            <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding PageText}" />
+        </StackPanel>
+
+        <GridSplitter Grid.Row="1" Grid.RowSpan="5" Grid.Column="1" Background="Transparent"
+                      ResizeDirection="Columns" />
+
+        <!-- Картка вибраної заявки: окреме представлення за DataTemplate (RequestDetailsViewModel) -->
+        <ContentControl Grid.Row="1" Grid.RowSpan="5" Grid.Column="2" Content="{Binding Details}" />
+    </Grid>
+</UserControl>

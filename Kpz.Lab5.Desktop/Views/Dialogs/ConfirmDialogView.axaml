@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dlg="using:Kpz.Lab5.Desktop.ViewModels.Dialogs"
+             x:Class="Kpz.Lab5.Desktop.Views.Dialogs.ConfirmDialogView"
+             x:DataType="dlg:ConfirmDialogViewModel">
+    <Grid RowDefinitions="Auto,Auto" RowSpacing="20">
+        <TextBlock TextWrapping="Wrap" Text="{Binding Message}" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <!-- Безпечна дія за замовчуванням: Enter/фокус на «Скасувати», а не на руйнівній кнопці. -->
+            <Button x:Name="InitialFocus" Content="Скасувати" Command="{Binding CancelCommand}" IsDefault="True" />
+            <Button Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}"
+                    Classes.dangerFilled="{Binding IsDanger}" Classes.primary="{Binding !IsDanger}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

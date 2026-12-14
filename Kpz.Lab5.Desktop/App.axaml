@@ -1,0 +1,55 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Kpz.Lab5.Desktop.ViewModels"
+             xmlns:dlg="using:Kpz.Lab5.Desktop.ViewModels.Dialogs"
+             xmlns:views="using:Kpz.Lab5.Desktop.Views"
+             xmlns:dviews="using:Kpz.Lab5.Desktop.Views.Dialogs"
+             x:Class="Kpz.Lab5.Desktop.App"
+             RequestedThemeVariant="Light">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Kpz.Lab5.Desktop/Resources/Theme.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+        <StyleInclude Source="avares://Kpz.Lab5.Desktop/Resources/Styles.axaml" />
+    </Application.Styles>
+
+    <!-- Навігація, керована даними: тип ViewModel у ContentControl визначає представлення.
+         Явні шаблони замість ViewLocator з рефлексією; кожен DataTemplate має x:DataType. -->
+    <Application.DataTemplates>
+        <DataTemplate x:DataType="vm:LoginViewModel">
+            <views:LoginView />
+        </DataTemplate>
+        <DataTemplate x:DataType="vm:RequestsViewModel">
+            <views:RequestsView />
+        </DataTemplate>
+        <DataTemplate x:DataType="vm:RequestDetailsViewModel">
+            <views:RequestDetailsView />
+        </DataTemplate>
+        <DataTemplate x:DataType="vm:ClientsViewModel">
+            <views:ClientsView />
+        </DataTemplate>
+        <DataTemplate x:DataType="dlg:ConfirmDialogViewModel">
+            <dviews:ConfirmDialogView />
+        </DataTemplate>
+        <DataTemplate x:DataType="dlg:AddressDialogViewModel">
+            <dviews:AddressDialogView />
+        </DataTemplate>
+        <DataTemplate x:DataType="dlg:CreateRequestDialogViewModel">
+            <dviews:CreateRequestDialogView />
+        </DataTemplate>
+        <DataTemplate x:DataType="dlg:WorkItemDialogViewModel">
+            <dviews:WorkItemDialogView />
+        </DataTemplate>
+        <DataTemplate x:DataType="dlg:MaterialDialogViewModel">
+            <dviews:MaterialDialogView />
+        </DataTemplate>
+    </Application.DataTemplates>
+</Application>

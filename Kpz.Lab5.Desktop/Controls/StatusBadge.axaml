@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Kpz.Lab5.Desktop.Controls"
+             xmlns:conv="using:Kpz.Lab5.Desktop.Converters"
+             x:Class="Kpz.Lab5.Desktop.Controls.StatusBadge"
+             x:DataType="controls:StatusBadge"
+             x:Name="Root"
+             HorizontalAlignment="Left"
+             VerticalAlignment="Center">
+    <Border x:Name="Pill" Classes="badge">
+        <TextBlock Text="{Binding #Root.Status, Converter={x:Static conv:RequestLabelConverter.Instance}}" />
+    </Border>
+</UserControl>

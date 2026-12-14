@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dlg="using:Kpz.Lab5.Desktop.ViewModels.Dialogs"
+             x:Class="Kpz.Lab5.Desktop.Views.Dialogs.WorkItemDialogView"
+             x:DataType="dlg:WorkItemDialogViewModel">
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+        <TextBlock Grid.ColumnSpan="2" Classes="caption" Text="{Binding Subtitle}" />
+
+        <TextBlock Grid.Row="1" Classes="label" VerticalAlignment="Top" Margin="0,6,0,0" Text="Опис роботи" />
+        <TextBox Grid.Row="1" Grid.Column="1" x:Name="InitialFocus" Text="{Binding Model.Description, Mode=TwoWay}"
+                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" />
+
+        <TextBlock Grid.Row="2" Classes="label" Text="Вартість, ₴" />
+        <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding Model.Price, Mode=TwoWay}"
+                       Minimum="0" Maximum="1000000" Increment="50" FormatString="N2" HorizontalAlignment="Stretch" />
+
+        <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+            <Button Content="Скасувати" Command="{Binding CancelCommand}" />
+            <Button Classes="primary" Content="{Binding SubmitText}" Command="{Binding SubmitCommand}" IsDefault="True" />
+        </StackPanel>
+    </Grid>
+</UserControl>

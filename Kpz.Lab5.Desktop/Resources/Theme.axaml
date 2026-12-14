@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Спільні значення: кольори, пензлі, розміри. Стилі (Styles.axaml) посилаються на них за ключем. -->
+    <Color x:Key="AccentColor">#2563EB</Color>
+    <Color x:Key="AccentDarkColor">#1D4ED8</Color>
+    <Color x:Key="DangerColor">#DC2626</Color>
+    <Color x:Key="DangerDarkColor">#B91C1C</Color>
+
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentDarkBrush" Color="{StaticResource AccentDarkColor}" />
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+    <SolidColorBrush x:Key="DangerDarkBrush" Color="{StaticResource DangerDarkColor}" />
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F1F5F9" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SidebarBrush" Color="#0F172A" />
+    <SolidColorBrush x:Key="SidebarTextBrush" Color="#CBD5E1" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#E2E8F0" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#64748B" />
+    <SolidColorBrush x:Key="ErrorBackgroundBrush" Color="#FEF2F2" />
+    <SolidColorBrush x:Key="ErrorBorderBrush" Color="#FCA5A5" />
+    <SolidColorBrush x:Key="InfoBackgroundBrush" Color="#F0FDF4" />
+    <SolidColorBrush x:Key="InfoBorderBrush" Color="#86EFAC" />
+
+    <!-- Кольори статусів (фон / текст), ті самі відтінки, що у StatusBadge лабораторної №4. -->
+    <SolidColorBrush x:Key="StatusNewBackground" Color="#E0E7FF" />
+    <SolidColorBrush x:Key="StatusNewForeground" Color="#3730A3" />
+    <SolidColorBrush x:Key="StatusAssignedBackground" Color="#FEF3C7" />
+    <SolidColorBrush x:Key="StatusAssignedForeground" Color="#92400E" />
+    <SolidColorBrush x:Key="StatusInProgressBackground" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="StatusInProgressForeground" Color="#1E40AF" />
+    <SolidColorBrush x:Key="StatusCompletedBackground" Color="#DCFCE7" />
+    <SolidColorBrush x:Key="StatusCompletedForeground" Color="#166534" />
+    <SolidColorBrush x:Key="StatusCancelledBackground" Color="#F1F5F9" />
+    <SolidColorBrush x:Key="StatusCancelledForeground" Color="#475569" />
+
+    <CornerRadius x:Key="CardRadius">8</CornerRadius>
+    <Thickness x:Key="CardPadding">16</Thickness>
+    <x:Double x:Key="FormLabelWidth">130</x:Double>
+</ResourceDictionary>

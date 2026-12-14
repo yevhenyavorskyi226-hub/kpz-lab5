@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Kpz.Lab5.Desktop.ViewModels"
+             x:Class="Kpz.Lab5.Desktop.Views.LoginView"
+             x:DataType="vm:LoginViewModel">
+    <Grid RowDefinitions="*,Auto,*" ColumnDefinitions="*,Auto,*">
+        <Border Grid.Row="1" Grid.Column="1" Classes="card" Width="440" Padding="28">
+            <StackPanel Spacing="14">
+                <TextBlock Classes="h1" Text="Виїзний сервіс" />
+                <TextBlock TextWrapping="Wrap"
+                           Text="Увійдіть обліковим записом Keycloak. Сторінка входу відкриється в браузері; після входу поверніться до застосунку." />
+
+                <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Padding="0,10" Content="Увійти через Keycloak" IsDefault="True"
+                        Command="{Binding LoginCommand}" />
+
+                <StackPanel Spacing="8" IsVisible="{Binding LoginCommand.IsRunning}">
+                    <ProgressBar IsIndeterminate="True" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="caption" VerticalAlignment="Center"
+                                   Text="Очікуємо на вхід у браузері…" />
+                        <Button Grid.Column="1" Classes="subtle" Content="Скасувати" Command="{Binding LoginCancelCommand}" />
+                    </Grid>
+                </StackPanel>
+
+                <Border Classes="banner error" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{Binding ErrorMessage}" />
+                </Border>
+
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+                    <TextBlock Classes="caption" Text="API:" />
+                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding ApiAddress}" />
+                    <TextBlock Grid.Row="1" Classes="caption" Text="Keycloak:" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="caption" Text="{Binding AuthorityAddress}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

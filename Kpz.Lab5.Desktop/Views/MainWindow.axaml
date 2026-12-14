@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Kpz.Lab5.Desktop.ViewModels"
+        x:Class="Kpz.Lab5.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Виїзний сервіс — CRM"
+        Width="1360" Height="840"
+        MinWidth="1000" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource AppBackgroundBrush}">
+
+    <!-- Бічна панель має ширину Auto: на екрані входу вона прихована й не займає місця. -->
+    <Grid ColumnDefinitions="Auto,*">
+        <Border Width="200" Background="{StaticResource SidebarBrush}" Padding="12,16"
+                IsVisible="{Binding Session.IsAuthenticated}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="6,0,6,20">
+                    <TextBlock Text="Виїзний сервіс" Foreground="White" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="CRM диспетчерської" Foreground="{StaticResource SidebarTextBrush}" FontSize="12" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="6,12,6,0">
+                    <TextBlock Text="{Binding Session.DisplayName}" Foreground="White" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Session.RoleTitle}" Foreground="{StaticResource SidebarTextBrush}" FontSize="12" />
+                    <Button Classes="sidebar" Content="Вийти" Command="{Binding LogoutCommand}" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" />
+                </StackPanel>
+
+                <ListBox Classes="nav" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
+                         AutomationProperties.Name="Розділи">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PageViewModel">
+                            <TextBlock Text="{Binding Title}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Сторінки: представлення добирається за типом ViewModel (App.axaml, DataTemplates).
+             Усі сторінки сеансу лишаються в дереві, видима лише активна (IsActive): DataGrid при повторному
+             створенні скидав би вибраний рядок, а разом з ним — картку й незбережені зміни. -->
+        <ContentControl Grid.Column="1" Content="{Binding Login}" IsVisible="{Binding IsLoginVisible}" />
+        <ItemsControl Grid.Column="1" ItemsSource="{Binding Pages}" IsVisible="{Binding !IsLoginVisible}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Panel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.Styles>
+                <Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:PageViewModel">
+                    <Setter Property="IsVisible" Value="{Binding IsActive}" />
+                </Style>
+            </ItemsControl.Styles>
+        </ItemsControl>
+    </Grid>
+</Window>

@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dlg="using:Kpz.Lab5.Desktop.ViewModels.Dialogs"
+             xmlns:m="using:Kpz.Lab5.Desktop.Models"
+             xmlns:conv="using:Kpz.Lab5.Desktop.Converters"
+             x:Class="Kpz.Lab5.Desktop.Views.Dialogs.CreateRequestDialogView"
+             x:DataType="dlg:CreateRequestDialogViewModel">
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+        <TextBlock Grid.ColumnSpan="2" Classes="caption" Text="{Binding ClientName, StringFormat='Клієнт: {0}'}" />
+
+        <TextBlock Grid.Row="1" Classes="label" Text="Адреса" />
+        <ComboBox Grid.Row="1" Grid.Column="1" x:Name="InitialFocus" HorizontalAlignment="Stretch"
+                  ItemsSource="{Binding Addresses}" SelectedItem="{Binding Model.Address, Mode=TwoWay}"
+                  PlaceholderText="Оберіть адресу виїзду">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="m:AddressDto">
+                    <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <TextBlock Grid.Row="2" Classes="label" VerticalAlignment="Top" Margin="0,6,0,0" Text="Опис проблеми" />
+        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Model.Description, Mode=TwoWay}"
+                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" />
+
+        <TextBlock Grid.Row="3" Classes="label" Text="Дата виїзду" />
+        <CalendarDatePicker Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch"
+                            SelectedDate="{Binding Model.VisitDate, Mode=TwoWay}"
+                            SelectedDateFormat="Custom" CustomDateFormatString="dd.MM.yyyy" />
+
+        <TextBlock Grid.Row="4" Classes="label" Text="Часове вікно" VerticalAlignment="Top" Margin="0,6,0,0" />
+        <StackPanel Grid.Row="4" Grid.Column="1" Spacing="6">
+            <TimePicker ClockIdentifier="24HourClock" MinuteIncrement="15" HorizontalAlignment="Stretch"
+                        SelectedTime="{Binding Model.WindowStart, Mode=TwoWay}" ToolTip.Tip="Початок вікна" />
+            <TimePicker ClockIdentifier="24HourClock" MinuteIncrement="15" HorizontalAlignment="Stretch"
+                        SelectedTime="{Binding Model.WindowEnd, Mode=TwoWay}" ToolTip.Tip="Кінець вікна" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="5" Classes="label" Text="Пріоритет" />
+        <ComboBox Grid.Row="5" Grid.Column="1" HorizontalAlignment="Stretch"
+                  ItemsSource="{Binding Priorities}" SelectedItem="{Binding Model.Priority, Mode=TwoWay}">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="m:RequestPriority">
+                    <TextBlock Text="{Binding Converter={x:Static conv:RequestLabelConverter.Instance}}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <TextBlock Grid.Row="6" Classes="label" Text="Майстер" />
+        <ComboBox Grid.Row="6" Grid.Column="1" HorizontalAlignment="Stretch"
+                  ItemsSource="{Binding Technicians}" SelectedItem="{Binding Model.Technician, Mode=TwoWay}"
+                  PlaceholderText="Можна призначити пізніше">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="m:TechnicianDto">
+                    <TextBlock TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding FullName, Mode=OneWay}" />
+                        <Run Text="{Binding Specialization, StringFormat=' — {0}', Mode=OneWay}" Foreground="{StaticResource MutedTextBrush}" />
+                    </TextBlock>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <StackPanel Grid.Row="7" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+            <Button Content="Скасувати" Command="{Binding CancelCommand}" />
+            <Button Classes="primary" Content="{Binding SubmitText}" Command="{Binding SubmitCommand}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

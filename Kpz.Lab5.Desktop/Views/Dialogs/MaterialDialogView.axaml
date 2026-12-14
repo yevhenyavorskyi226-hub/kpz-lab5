@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dlg="using:Kpz.Lab5.Desktop.ViewModels.Dialogs"
+             xmlns:m="using:Kpz.Lab5.Desktop.Models"
+             x:Class="Kpz.Lab5.Desktop.Views.Dialogs.MaterialDialogView"
+             x:DataType="dlg:MaterialDialogViewModel">
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+        <TextBlock Grid.ColumnSpan="2" Classes="caption" Text="{Binding Subtitle}" />
+
+        <TextBlock Grid.Row="1" Classes="label" Text="Матеріал" />
+        <ComboBox Grid.Row="1" Grid.Column="1" x:Name="InitialFocus" HorizontalAlignment="Stretch"
+                  ItemsSource="{Binding Materials}" SelectedItem="{Binding Model.Material, Mode=TwoWay}"
+                  PlaceholderText="Оберіть позицію складу">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="m:MaterialDto">
+                    <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <TextBlock Grid.Row="2" Classes="label" Text="Кількість" />
+        <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding Model.Quantity, Mode=TwoWay}"
+                       Minimum="1" Maximum="10000" Increment="1" FormatString="0" HorizontalAlignment="Stretch" />
+
+        <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+            <Button Content="Скасувати" Command="{Binding CancelCommand}" />
+            <Button Classes="primary" Content="{Binding SubmitText}" Command="{Binding SubmitCommand}" IsDefault="True" />
+        </StackPanel>
+    </Grid>
+</UserControl>

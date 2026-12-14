@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Kpz.Lab5.Desktop.Controls"
+             x:Class="Kpz.Lab5.Desktop.Controls.SearchBox"
+             x:DataType="controls:SearchBox"
+             x:Name="Root">
+    <!-- Прив'язки йдуть до властивостей самого контрола через #Root, а не через DataContext=this:
+         успадкований DataContext екрана лишається недоторканим. -->
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+        <TextBox x:Name="Input"
+                 Text="{Binding #Root.Text}"
+                 PlaceholderText="{Binding #Root.PlaceholderText}"
+                 AutomationProperties.Name="{Binding #Root.PlaceholderText}">
+            <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding #Root.Command}" />
+            </TextBox.KeyBindings>
+        </TextBox>
+        <Button Grid.Column="1" Content="Знайти" Command="{Binding #Root.Command}" />
+        <Button Grid.Column="2" Classes="subtle" Content="✕" ToolTip.Tip="Очистити пошук"
+                Click="OnClearClick"
+                IsVisible="{Binding #Root.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </Grid>
+</UserControl>

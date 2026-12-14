@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dlg="using:Kpz.Lab5.Desktop.ViewModels.Dialogs"
+        x:Class="Kpz.Lab5.Desktop.Views.Dialogs.DialogWindow"
+        x:DataType="dlg:DialogViewModel"
+        Title="{Binding Title}"
+        SizeToContent="Height"
+        Width="480" MinWidth="380"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource AppBackgroundBrush}">
+    <!-- Escape закриває будь-який діалог тією ж командою, що й кнопка «Скасувати». -->
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}" />
+    </Window.KeyBindings>
+
+    <!-- Вміст (форма) добирається за типом моделі діалогу через DataTemplates застосунку. -->
+    <ContentControl Content="{Binding}" Margin="20" />
+</Window>

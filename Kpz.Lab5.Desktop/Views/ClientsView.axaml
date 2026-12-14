@@ -1,0 +1,181 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Kpz.Lab5.Desktop.ViewModels"
+             xmlns:m="using:Kpz.Lab5.Desktop.Models"
+             xmlns:controls="using:Kpz.Lab5.Desktop.Controls"
+             xmlns:conv="using:Kpz.Lab5.Desktop.Converters"
+             x:Class="Kpz.Lab5.Desktop.Views.ClientsView"
+             x:DataType="vm:ClientsViewModel">
+
+    <!-- Одна дія — одна команда: кнопка, підказка й комбінація клавіш викликають той самий ICommand. -->
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="F5" Command="{Binding LoadCommand}" />
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
+        <KeyBinding Gesture="Meta+S" Command="{Binding SaveCommand}" />
+        <KeyBinding Gesture="Ctrl+N" Command="{Binding NewClientCommand}" />
+        <KeyBinding Gesture="Meta+N" Command="{Binding NewClientCommand}" />
+    </UserControl.KeyBindings>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="16,14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" MinWidth="400" />
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition Width="2*" MinWidth="340" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Заголовок -->
+        <Grid Grid.ColumnSpan="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,12">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="h1" Text="Клієнти" />
+                <TextBlock Classes="caption" Text="{Binding PageText}" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="primary" Content="+ Новий клієнт" VerticalAlignment="Center"
+                    ToolTip.Tip="Новий клієнт (Ctrl+N / ⌘N)" Command="{Binding NewClientCommand}" />
+            <Button Grid.Column="2" Content="Оновити" VerticalAlignment="Center" ToolTip.Tip="Оновити список (F5)"
+                    Command="{Binding LoadCommand}" />
+        </Grid>
+
+        <!-- Пошук і сортування -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,10">
+            <controls:SearchBox x:Name="Search" Text="{Binding SearchText}"
+                                PlaceholderText="ПІБ або телефон…" Command="{Binding SearchCommand}" />
+            <ComboBox Grid.Column="1" MinWidth="150" ItemsSource="{Binding SortFields}"
+                      SelectedItem="{Binding SortField}" AutomationProperties.Name="Сортування" />
+            <ToggleButton Grid.Column="2" IsChecked="{Binding SortDescending}" ToolTip.Tip="Напрям сортування"
+                          Content="{Binding SortDescending, Converter={x:Static conv:BoolToTextConverters.SortDirection}}" />
+        </Grid>
+
+        <Border Grid.Row="2" Classes="banner error" Margin="0,0,0,10"
+                IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock Text="{Binding ErrorMessage}" />
+        </Border>
+
+        <!-- Таблиця клієнтів -->
+        <Panel Grid.Row="3">
+            <DataGrid x:Name="ClientsGrid" ItemsSource="{Binding Clients}"
+                      SelectedItem="{Binding SelectedClient, Mode=TwoWay}"
+                      AutoGenerateColumns="False" AutomationProperties.Name="Клієнти">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ПІБ" Binding="{Binding FullName}" Width="1.3*" MinWidth="150" />
+                    <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="152" />
+                    <DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="*" MinWidth="130" />
+                    <DataGridTextColumn Header="Адрес" Binding="{Binding AddressCount}" Width="82" />
+                    <DataGridTextColumn Header="Заявок" Binding="{Binding RequestCount}" Width="92" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Classes="caption"
+                       Text="Клієнтів за цим запитом не знайдено." IsVisible="{Binding IsEmpty}" />
+            <ProgressBar VerticalAlignment="Top" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+        </Panel>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+            <Button Content="‹ Попередня" Command="{Binding PreviousPageCommand}" />
+            <Button Content="Наступна ›" Command="{Binding NextPageCommand}" />
+            <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding PageText}" />
+        </StackPanel>
+
+        <GridSplitter Grid.Row="1" Grid.RowSpan="4" Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />
+
+        <!-- Картка клієнта -->
+        <Panel Grid.Row="1" Grid.RowSpan="4" Grid.Column="2">
+            <Border Classes="card" IsVisible="{Binding !HasEditor}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
+                    <TextBlock Classes="h2" HorizontalAlignment="Center" Text="Клієнта не вибрано" />
+                    <TextBlock Classes="caption" TextAlignment="Center"
+                               Text="Оберіть клієнта в таблиці або створіть нового." />
+                </StackPanel>
+            </Border>
+
+            <ScrollViewer IsVisible="{Binding HasEditor}" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="12">
+                    <Border Classes="banner info" IsVisible="{Binding StatusMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <TextBlock Text="{Binding StatusMessage}" />
+                    </Border>
+
+                    <!-- Форма з двосторонньою прив'язкою та валідацією (INotifyDataErrorInfo) -->
+                    <Border Classes="card" Classes.dirty="{Binding Editor.IsDirty, FallbackValue=False}">
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+                            <Grid Grid.ColumnSpan="2" ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="h1" Text="{Binding EditorTitle}" />
+                                <ProgressBar Grid.Column="1" Width="60" IsIndeterminate="True" VerticalAlignment="Center"
+                                             IsVisible="{Binding IsLoadingDetails}" />
+                            </Grid>
+
+                            <TextBlock Grid.Row="1" Classes="label" Text="ПІБ" />
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="FullNameBox"
+                                     Text="{Binding Editor.FullName, Mode=TwoWay, FallbackValue=''}"
+                                     PlaceholderText="Прізвище Ім'я По батькові" />
+
+                            <TextBlock Grid.Row="2" Classes="label" Text="Телефон" />
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="PhoneBox"
+                                     Text="{Binding Editor.Phone, Mode=TwoWay, FallbackValue=''}"
+                                     PlaceholderText="+380XXXXXXXXX" />
+
+                            <TextBlock Grid.Row="3" Classes="label" Text="E-mail" />
+                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="EmailBox"
+                                     Text="{Binding Editor.Email, Mode=TwoWay, FallbackValue=''}"
+                                     PlaceholderText="необов'язково" />
+
+                            <WrapPanel Grid.Row="4" Grid.Column="1" ItemSpacing="8" LineSpacing="8">
+                                <Button Classes="primary" Content="Зберегти" ToolTip.Tip="Зберегти (Ctrl+S / ⌘S)"
+                                        Command="{Binding SaveCommand}" />
+                                <Button Classes="danger" Content="Видалити" Command="{Binding DeleteCommand}"
+                                        IsVisible="{Binding CanDeleteClients}" />
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Залежна сутність 1: адреси клієнта -->
+                    <Border Classes="card" IsVisible="{Binding !IsNew}">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="h2" VerticalAlignment="Center" Text="Адреси" />
+                                <Button Grid.Column="1" Content="+ Адреса" Command="{Binding AddAddressCommand}" />
+                            </Grid>
+                            <TextBlock Classes="caption" Text="Адрес ще немає — додайте, щоб створити заявку."
+                                       IsVisible="{Binding !Addresses.Count}" />
+                            <ItemsControl ItemsSource="{Binding Addresses}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:AddressDto">
+                                        <TextBlock Classes="value" Margin="0,3" Text="{Binding Display}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Залежна сутність 2: заявки клієнта; «Відкрити» переходить на екран «Заявки» -->
+                    <Border Classes="card" IsVisible="{Binding !IsNew}">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="h2" VerticalAlignment="Center" Text="Заявки клієнта" />
+                                <Button Grid.Column="1" Content="+ Заявка" Command="{Binding CreateRequestCommand}" />
+                            </Grid>
+                            <TextBlock Classes="caption" Text="Заявок ще немає." IsVisible="{Binding !ClientRequests.Count}" />
+                            <ListBox x:Name="ClientRequestsList" ItemsSource="{Binding ClientRequests}" MaxHeight="320"
+                                     AutomationProperties.Name="Заявки клієнта">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:RequestItemViewModel">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                                            <TextBlock VerticalAlignment="Center" FontWeight="SemiBold"
+                                                       Text="{Binding Id, StringFormat='№{0}'}" />
+                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                       Classes.overdue="{Binding IsOverdue}">
+                                                <Run Text="{Binding ScheduledDate, StringFormat='{}{0:dd.MM.yyyy}', Mode=OneWay}" />
+                                                <Run Text="{Binding SlotText, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <controls:StatusBadge Grid.Column="2" Status="{Binding Status}" />
+                                            <Button Grid.Column="3" Classes="subtle" Content="Відкрити ›"
+                                                    Command="{Binding $parent[ListBox].((vm:ClientsViewModel)DataContext).OpenRequestCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Panel>
+    </Grid>
+</UserControl>
